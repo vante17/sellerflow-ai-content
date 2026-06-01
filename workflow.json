@@ -1,0 +1,217 @@
+{
+  "name": "AliExpress Auto Shorts Creator",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4af1c20a-a50c-4ac2-a560-46839999b501",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6a7efd51-8dc5-44eb-b3df-f60df32135a7",
+              "name": "product_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "d55cc7e5-df4a-4ecd-8bc2-9ab1b3db04b6",
+              "name": "urls_file",
+              "value": "/data/urls.txt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4c455e37-2c3c-43d3-8cb7-6b63094cf3f6",
+      "name": "Read Product URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.product_id && $json.product_id.trim() !== '' ? 'python /app/main.py --product-id ' + $json.product_id : 'python /app/main.py --urls ' + $json.urls_file }}"
+      },
+      "id": "d4f94e41-dc2d-4f86-91b6-e151de8f0358",
+      "name": "Execute Command",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70fc03c4-234d-4cc2-9c41-881ac7ac2477",
+              "name": "stdout",
+              "value": "={{ $json.stdout }}",
+              "type": "string"
+            },
+            {
+              "id": "e3e29c88-d425-40a5-918f-237f092a81ae",
+              "name": "success",
+              "value": "={{ $json.exitCode === 0 && $json.stdout.includes('\"success\": true') }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8fdcb84d-8418-4be9-9468-0cc120e8f5d7",
+      "name": "Python Main Process",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "7f4bcdea-80d9-4bf9-b67f-2e6590b70cfb",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8b59efdb-f8d3-45e2-83c5-2bcbf3de600a",
+      "name": "Check Result",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5cb7c3d9-f64d-4d35-9598-9675367d4f4b",
+              "name": "message",
+              "value": "AliExpress Auto Shorts Creator completed successfully",
+              "type": "string"
+            },
+            {
+              "id": "f983fbf2-5b68-4f6f-a5f0-9d14c08371ad",
+              "name": "raw_result",
+              "value": "={{ $json.stdout }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40c98a26-8480-4215-9adc-b43a2c48fc0e",
+      "name": "Success Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1420,
+        220
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Product URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Product URL": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Python Main Process",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Python Main Process": {
+      "main": [
+        [
+          {
+            "node": "Check Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Result": {
+      "main": [
+        [
+          {
+            "node": "Success Log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5e44b0f1-91de-4e16-8af8-098028032334",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "AliExpressAutoShortsCreator",
+  "tags": []
+}

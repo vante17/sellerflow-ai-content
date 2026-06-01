@@ -1,0 +1,16 @@
+.env
+.git-blocked*/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+output/*
+!output/sample_upload_metadata.json
+
+data/*
+!data/urls.txt
+
+.DS_Store
+Thumbs.db
